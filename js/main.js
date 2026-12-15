@@ -3,17 +3,29 @@
 
   const S = window.Sudoku;
   const CLUES = { facile: 40, moyen: 32, difficile: 26 };
+  const LABELS = { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' };
+  const PSEUDO_KEY = 'sudoku-pseudo';
 
   const boardEl = document.getElementById('board');
   const levelEl = document.getElementById('level');
   const timerEl = document.getElementById('timer');
   const messageEl = document.getElementById('message');
+  const winDialog = document.getElementById('win-dialog');
+  const winForm = document.getElementById('win-form');
+  const winInfoEl = document.getElementById('win-info');
+  const pseudoEl = document.getElementById('pseudo');
+  const saveBtn = document.getElementById('save-score');
+  const saveStatusEl = document.getElementById('save-status');
+  const scoresDialog = document.getElementById('scores-dialog');
+  const scoresListEl = document.getElementById('scores-list');
 
   const cells = [];
-  let game = null;       // { solution, values, given }
-  let selected = null;   // [r, c]
-  let checkMode = false; // affiche les erreurs après "Vérifier"
+  let game = null;          // { solution, values, given }
+  let currentLevel = 'moyen'; // niveau de la partie en cours
+  let selected = null;      // [r, c]
+  let checkMode = false;    // affiche les erreurs après "Vérifier"
   let finished = false;
+  let pendingScore = null;  // { niveau, temps } en attente d'enregistrement
   let startTime = 0;
   let timerId = null;
 
@@ -137,13 +149,108 @@
   function win() {
     finished = true;
     stopTimer();
-    timerEl.textContent = formatTime(elapsedSeconds());
-    messageEl.textContent = `Bravo ! Grille résolue en ${formatTime(elapsedSeconds())}.`;
+    // Au moins 1 seconde, pour respecter la règle Firestore (temps > 0)
+    const seconds = Math.max(1, elapsedSeconds());
+    timerEl.textContent = formatTime(seconds);
+    pendingScore = { niveau: currentLevel, temps: seconds };
+    messageEl.textContent = `Bravo ! Grille résolue en ${formatTime(seconds)}.`;
+
+    winInfoEl.textContent = `Niveau ${LABELS[currentLevel]} · ${formatTime(seconds)}`;
+    saveStatusEl.textContent = '';
+    pseudoEl.value = readSavedPseudo();
+    winDialog.showModal();
+    pseudoEl.focus();
   }
+
+  function readSavedPseudo() {
+    try {
+      return localStorage.getItem(PSEUDO_KEY) || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function savePseudo(pseudo) {
+    try {
+      localStorage.setItem(PSEUDO_KEY, pseudo);
+    } catch (err) {
+      // Stockage indisponible : ce n'est pas bloquant
+    }
+  }
+
+  winForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pseudo = pseudoEl.value.trim();
+    if (!pseudo || !pendingScore) return;
+
+    savePseudo(pseudo);
+    saveBtn.disabled = true;
+    saveStatusEl.textContent = 'Enregistrement…';
+    try {
+      await window.Scores.submitScore({ pseudo, ...pendingScore });
+      pendingScore = null;
+      winDialog.close();
+      await showScores();
+    } catch (err) {
+      console.error(err);
+      saveStatusEl.textContent = 'Impossible d\'enregistrer le score. Vérifie la connexion ou la configuration Firebase.';
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('skip-score').addEventListener('click', () => {
+    pendingScore = null;
+    winDialog.close();
+  });
+
+  function renderScoreBlock(niveau, rows) {
+    const block = document.createElement('section');
+    const title = document.createElement('h3');
+    title.textContent = LABELS[niveau];
+    block.appendChild(title);
+
+    if (rows.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Aucun score pour l\'instant.';
+      block.appendChild(empty);
+      return block;
+    }
+
+    const list = document.createElement('ol');
+    rows.forEach((row) => {
+      const item = document.createElement('li');
+      item.textContent = `${row.pseudo} : ${formatTime(row.temps)}`;
+      list.appendChild(item);
+    });
+    block.appendChild(list);
+    return block;
+  }
+
+  async function showScores() {
+    if (!scoresDialog.open) scoresDialog.showModal();
+    scoresListEl.textContent = 'Chargement…';
+    try {
+      const blocks = await Promise.all(
+        window.Scores.LEVELS.map(async (niveau) => {
+          const rows = await window.Scores.topScores(niveau, 3);
+          return renderScoreBlock(niveau, rows);
+        })
+      );
+      scoresListEl.replaceChildren(...blocks);
+    } catch (err) {
+      console.error(err);
+      scoresListEl.textContent = 'Impossible de charger les scores.';
+    }
+  }
+
+  document.getElementById('show-scores').addEventListener('click', showScores);
+  document.getElementById('close-scores').addEventListener('click', () => scoresDialog.close());
 
   function newGame() {
     const level = levelEl.value;
     messageEl.textContent = 'Génération de la grille…';
+    if (winDialog.open) winDialog.close();
     // Léger délai pour que le message s'affiche avant le calcul
     setTimeout(() => {
       const { puzzle, solution } = S.makePuzzle(CLUES[level]);
@@ -152,9 +259,11 @@
         values: puzzle.map((row) => row.slice()),
         given: puzzle.map((row) => row.map((v) => v !== 0)),
       };
+      currentLevel = level;
       selected = null;
       checkMode = false;
       finished = false;
+      pendingScore = null;
       messageEl.textContent = '';
       startTimer();
       select(0, 0);

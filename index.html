@@ -39,12 +39,40 @@
 
     <div class="actions">
       <button id="check" type="button">Vérifier</button>
+      <button id="show-scores" type="button">Meilleurs scores</button>
     </div>
 
     <p id="message" aria-live="polite"></p>
   </main>
 
+  <dialog id="win-dialog">
+    <form id="win-form">
+      <h2>Bravo !</h2>
+      <p id="win-info"></p>
+      <label>Pseudo
+        <input id="pseudo" type="text" maxlength="20" required autocomplete="nickname">
+      </label>
+      <div class="dialog-actions">
+        <button id="save-score" type="submit">Enregistrer</button>
+        <button id="skip-score" type="button">Ne pas enregistrer</button>
+      </div>
+      <p id="save-status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog id="scores-dialog">
+    <h2>Meilleurs scores</h2>
+    <div id="scores-list"></div>
+    <div class="dialog-actions">
+      <button id="close-scores" type="button">Fermer</button>
+    </div>
+  </dialog>
+
   <script src="js/sudoku.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/scores.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
