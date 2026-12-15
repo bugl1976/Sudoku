@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sudoku</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>Sudoku</h1>
+
+    <div class="toolbar">
+      <label>Niveau
+        <select id="level">
+          <option value="facile">Facile</option>
+          <option value="moyen" selected>Moyen</option>
+          <option value="difficile">Difficile</option>
+        </select>
+      </label>
+      <button id="new-game" type="button">Nouvelle partie</button>
+      <span id="timer">00:00</span>
+    </div>
+
+    <div id="board" aria-label="Grille de Sudoku"></div>
+
+    <div id="numpad">
+      <button type="button" data-value="1">1</button>
+      <button type="button" data-value="2">2</button>
+      <button type="button" data-value="3">3</button>
+      <button type="button" data-value="4">4</button>
+      <button type="button" data-value="5">5</button>
+      <button type="button" data-value="6">6</button>
+      <button type="button" data-value="7">7</button>
+      <button type="button" data-value="8">8</button>
+      <button type="button" data-value="9">9</button>
+      <button type="button" data-value="0" aria-label="Effacer">⌫</button>
+    </div>
+
+    <div class="actions">
+      <button id="check" type="button">Vérifier</button>
+    </div>
+
+    <p id="message" aria-live="polite"></p>
+  </main>
+
+  <script src="js/sudoku.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
