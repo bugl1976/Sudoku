@@ -17,7 +17,10 @@ Sudoku/
 ├── js/scores.js               Accès Firestore : enregistrer un score, lire le top 3
 ├── test/sudoku.test.js        Tests unitaires (node:test) sur la logique
 ├── package.json               Script "npm test" (node --test) et "npm start"
-├── README.md                  Documentation (à mettre à jour, voir plus bas)
+├── README.md                  Documentation à jour (lancement, Firebase, installation)
+├── manifest.json              Description de l'application installable (PWA)
+├── sw.js                      Service worker minimal (requis pour l'installation)
+├── icons/                     Icônes de l'application (SVG, PNG 192, 512, 180)
 ├── .gitignore                 node_modules/, .DS_Store, Thumbs.db, .vscode/, *.log
 └── .git/                      Dépôt Git
 ```
@@ -29,6 +32,7 @@ Sudoku/
 - Chronomètre. Fin de partie : fenêtre « Bravo ! » avec saisie du pseudo.
 - Le pseudo est mémorisé dans `localStorage` (clé `sudoku-pseudo`).
 - Bouton « Meilleurs scores » : affiche les 3 meilleurs temps de chaque niveau.
+- Installable sur téléphone (PWA) : manifest, icônes et service worker minimal. Android : menu ⋮ > Installer l'application. iPhone : Partager > Sur l'écran d'accueil.
 - Mode test : ouvrir la page avec `?test` (ex. `http://127.0.0.1:5500/index.html?test`) lance une grille presque remplie, avec 2 cases à compléter.
 
 ## Classement partagé (Firebase)
@@ -72,6 +76,12 @@ service cloud.firestore {
 - Les commits ont été faits sur le PC et **poussés sur GitHub** (confirmé par l'utilisateur).
 - Commandes utiles : `git add .`, `git commit -m "..."`, `git push -u origin main` (le `-u` une seule fois).
 
+## Installation sur téléphone
+- Exige une adresse HTTPS : GitHub Pages (`https://bugl1976.github.io/Sudoku/`), pas Live Server.
+- Le service worker ne fait aucun cache : le jeu et le classement demandent toujours internet.
+- Problème rencontré : « Impossible d'installer cette appli » sur Chrome Android. Cause : le service worker manquait. Corrigé en ajoutant `sw.js`. Il faut pousser sur GitHub, puis réessayer avec l'adresse HTTPS.
+- Le test sur téléphone n'a pas encore été confirmé à la date de ce résumé.
+
 ## Lancer et tester
 - Lancer : clic droit sur `index.html` > **Open with Live Server** (extension Live Server dans VS Code). Pas de commande à taper.
 - Tests unitaires : `npm test` (Node.js requis, `npm.cmd test` si PowerShell bloque `npm`). Résultat attendu : 5 tests réussis.
@@ -80,7 +90,6 @@ service cloud.firestore {
 ## Points d'attention
 - Les identifiants Firebase sont publics par conception. La sécurité repose sur les règles Firestore.
 - Un joueur averti peut envoyer un faux score depuis la console du navigateur. Acceptable pour un jeu entre amis.
-- Le README est obsolète : il ne mentionne ni Firebase, ni le classement, ni le mode `?test`.
 - Le mode `?test` peut être retiré ultérieurement si besoin.
 - Le design s'est fait sans test sur téléphone réel. Les boutons du pavé peuvent être petits sur petit écran.
 
@@ -88,9 +97,8 @@ service cloud.firestore {
 1. Recharger le jeu et tester « Meilleurs scores » avec l'index créé.
 2. Supprimer les scores de test dans la collection `scores`.
 3. Pour les prochaines modifications : `git add .`, `git commit`, `git push`.
-4. Mettre à jour le README (Firebase, classement, `?test`, commandes Windows).
-5. Tester sur téléphone (via GitHub Pages ou une adresse locale sur le même Wi-Fi).
-6. Optionnel : retirer le mode `?test`, ou améliorer l'ergonomie tactile.
+4. Installer l'application sur téléphone depuis l'adresse GitHub Pages, et confirmer le fonctionnement.
+5. Optionnel : retirer le mode `?test`, ou améliorer l'ergonomie tactile.
 
 ## Historique utile
 - Premier commit « Initialise le projet Sudoku » : README, .gitignore, package.json.
