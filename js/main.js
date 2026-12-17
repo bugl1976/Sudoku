@@ -259,6 +259,15 @@
         values: puzzle.map((row) => row.slice()),
         given: puzzle.map((row) => row.map((v) => v !== 0)),
       };
+      if (new URLSearchParams(location.search).has('test')) {
+        // Mode test (adresse avec ?test) : grille presque remplie, 2 cases à compléter
+        game.values = solution.map((row) => row.slice());
+        game.given = solution.map((row) => row.map(() => true));
+        game.values[0][0] = 0;
+        game.given[0][0] = false;
+        game.values[8][8] = 0;
+        game.given[8][8] = false;
+      }
       currentLevel = level;
       selected = null;
       checkMode = false;
