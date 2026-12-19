@@ -233,7 +233,7 @@
     try {
       const blocks = await Promise.all(
         window.Scores.LEVELS.map(async (niveau) => {
-          const rows = await window.Scores.topScores(niveau, 3);
+          const rows = await window.Scores.topScores(niveau, 5);
           return renderScoreBlock(niveau, rows);
         })
       );

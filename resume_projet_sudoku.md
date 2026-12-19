@@ -14,7 +14,7 @@ Sudoku/
 ├── js/sudoku.js               Logique pure : génération, unicité de la solution, conflits
 ├── js/main.js                 Interface : grille, clavier, chrono, fin de partie, classement
 ├── js/firebase-config.js      Configuration Firebase (identifiants publics)
-├── js/scores.js               Accès Firestore : enregistrer un score, lire le top 3
+├── js/scores.js               Accès Firestore : enregistrer un score, lire le top 5
 ├── test/sudoku.test.js        Tests unitaires (node:test) sur la logique
 ├── package.json               Script "npm test" (node --test) et "npm start"
 ├── README.md                  Documentation à jour (lancement, Firebase, installation)
@@ -31,7 +31,7 @@ Sudoku/
 - Bouton « Vérifier » : signale les erreurs. Les doublons apparaissent en rouge en continu.
 - Chronomètre. Fin de partie : fenêtre « Bravo ! » avec saisie du pseudo.
 - Le pseudo est mémorisé dans `localStorage` (clé `sudoku-pseudo`).
-- Bouton « Meilleurs scores » : affiche les 3 meilleurs temps de chaque niveau.
+- Bouton « Meilleurs scores » : affiche les 5 meilleurs temps de chaque niveau.
 - Installable sur téléphone (PWA) : manifest, icônes et service worker minimal. Android : menu ⋮ > Installer l'application. iPhone : Partager > Sur l'écran d'accueil.
 - Mode test : ouvrir la page avec `?test` (ex. `http://127.0.0.1:5500/index.html?test`) lance une grille presque remplie, avec 2 cases à compléter.
 

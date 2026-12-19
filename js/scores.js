@@ -29,7 +29,7 @@
   }
 
   /** Retourne les meilleurs temps d'un niveau, du plus rapide au plus lent. */
-  async function topScores(niveau, limit = 3) {
+  async function topScores(niveau, limit = 5) {
     const snap = await getDb()
       .collection('scores')
       .where('niveau', '==', niveau)

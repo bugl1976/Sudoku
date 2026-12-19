@@ -19,14 +19,14 @@ La grille est alors presque remplie : il ne reste que deux cases à compléter, 
 - `Retour arrière`, `Suppr` ou `0` pour effacer.
 - Flèches du clavier pour se déplacer.
 - **Vérifier** met en évidence les erreurs. Les doublons apparaissent en rouge en continu.
-- **Meilleurs scores** affiche les 3 meilleurs temps de chaque niveau.
+- **Meilleurs scores** affiche les 5 meilleurs temps de chaque niveau.
 
 ## Classement partagé (Firebase)
 - Projet Firebase : `sudoku-5a147` (nom affiché : « Sudoku »).
 - Base Firestore, collection `scores` : `{ pseudo, niveau, temps, date }`.
 - La configuration est dans `js/firebase-config.js`. Ces identifiants sont publics : la sécurité repose sur les règles Firestore.
 - Les règles autorisent la lecture et l'ajout de scores valides, et interdisent la modification et la suppression.
-- La requête « 3 meilleurs temps par niveau » demande un index composite (`niveau` + `temps`). Il se crée depuis le lien affiché dans la console du navigateur, ou dans Firestore > Index.
+- La requête « 5 meilleurs temps par niveau » demande un index composite (`niveau` + `temps`). Il se crée depuis le lien affiché dans la console du navigateur, ou dans Firestore > Index.
 
 ## Installer sur téléphone
 L'application doit être publiée en HTTPS, par exemple avec GitHub Pages :
